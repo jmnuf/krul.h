@@ -129,7 +129,13 @@ bool krul_labeled_expect(Krul_Tepes *test, const char *label, bool expr) {
 bool krul_labeled_expect_zstr(Krul_Tepes *test, const char *label, const char *expected, const char *received) {
   if (test->quit_early) return true;
 
-  bool is_eq = strcmp(expected, received) == 0;
+  bool is_eq;
+
+  if (expected != NULL && received != NULL) {
+    is_eq = strcmp(expected, received) == 0;
+  } else { // TODO: Think of a better idea of how to resolve when one of them is NULL
+    is_eq = expected == received;
+  }
 
   test->checks_done += 1;
 
