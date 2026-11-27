@@ -29,6 +29,13 @@ void cc_optimize(Cmd *cmd) {
 #endif
 }
 
+void cc_cstd(Cmd *cmd) {
+#if defined(_MSC_VER) && !defined(__clang__)
+  cmd_append(cmd, "/c11");
+#else
+  cmd_append(cmd, "-std=c99");
+#endif
+}
 
 int main(int argc, char **argv) {
   NOB_GO_REBUILD_URSELF(argc, argv);
@@ -67,6 +74,7 @@ int main(int argc, char **argv) {
 
   if (force_rebuild || needs_rebuild1(BUILD_FOLDER"krul.o", "krul.h")) {
     cmd_append(&cmd, "cc");
+    cmd_append(&cmd, "-std=c99");
     cmd_append(&cmd, "-Wall", "-Wextra");
     cmd_append(&cmd, "-o", BUILD_FOLDER"krul.o");
     cmd_append(&cmd, "-DKRUL_IMPLEMENTATION");
@@ -78,13 +86,14 @@ int main(int argc, char **argv) {
   const char *output_path = BUILD_FOLDER"krul";
   const char *input_paths[] = {
     "main.c",
-    BUILD_FOLDER"krul.h",
+    "krul.h",
   };
   const size_t input_paths_count = ARRAY_LEN(input_paths);
   if (force_rebuild || needs_rebuild(output_path, input_paths, input_paths_count)) {
     nob_cc(&cmd);
     nob_cc_flags(&cmd);
     nob_cc_output(&cmd, output_path);
+    cc_cstd(&cmd);
 
     for (size_t i = 0; i < input_paths_count; ++i) {
       if (sv_ends_with_cstr(sv_from_cstr(input_paths[i]), ".h")) continue;
