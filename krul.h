@@ -4,6 +4,13 @@
 #include <stddef.h>
 #include <stdbool.h>
 
+#ifndef KRUL_TEPES_SUCCESS_MESSAGE
+#  define KRUL_TEPES_SUCCESS_MESSAGE "Kruel praises 「偉い偉い」"
+#endif
+#ifndef KRUL_TEPES_FAILURE_MESSAGE
+#  define KRUL_TEPES_FAILURE_MESSAGE "Kruel sneers 「クズ」"
+#endif
+
 typedef struct {
   const char *label;
   size_t checks_passed;
@@ -61,8 +68,8 @@ void krul_log(const char *fmt, ...) {
 }
 
 const char *_krul_tepes__ansi_result(bool passed) {
-  if (passed) return "\x1b[32mPASSED\x1b[39m";
-  return "\x1b[31mFAILED\x1b[39m";
+  if (passed) return "\x1b[32m"KRUL_TEPES_SUCCESS_MESSAGE"\x1b[39m";
+  return "\x1b[31m"KRUL_TEPES_FAILURE_MESSAGE"\x1b[39m";
 }
 
 Krul_Tepes krul_tepes_start(const char *label) {
@@ -88,11 +95,6 @@ bool krul_tepes_end(const Krul_Tepes *test) {
   if (test->quit_early) krul_log("  Quited Early");
   krul_log("  Checks Passed: %zu/%zu", test->checks_passed, test->checks_done);
   krul_log("Test End: %s - %s", test->label, _krul_tepes__ansi_result(passed));
-  if (passed) {
-    krul_log("Kruel praises 「偉い偉い」");
-  } else {
-    krul_log("Kruel sneers");
-  }
   return passed;
 }
 
